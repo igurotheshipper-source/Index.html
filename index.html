@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alex Mercer — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+```
+:root {
+  --cream: #F5F0E8;
+  --ink: #1A1814;
+  --rust: #C4521A;
+  --gold: #B8963E;
+  --muted: #8A8478;
+  --light: #EAE4D8;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--rust);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  mix-blend-mode: multiply;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid var(--rust);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  opacity: 0.6;
+}
+body:hover .cursor { opacity: 1; }
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.4;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.5rem 4rem;
+  mix-blend-mode: multiply;
+}
+.nav-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-links {
+  display: flex; gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; left: 0; bottom: -2px;
+  width: 0; height: 1px;
+  background: var(--rust);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-links a:hover::after { width: 100%; }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 8rem;
+  padding-bottom: 4rem;
+  z-index: 2;
+}
+
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s ease forwards;
+}
+
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 7vw, 8rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s ease forwards;
+}
+
+.hero-name em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.hero-tagline {
+  margin-top: 2rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 380px;
+  line-height: 1.7;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s ease forwards;
+}
+
+.hero-cta {
+  margin-top: 3rem;
+  display: flex; gap: 1.5rem; align-items: center;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s ease forwards;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 0.9rem 2.2rem;
+  background: var(--ink);
+  color: var(--cream);
+  text-decoration: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background 0.3s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--rust); transform: translateY(-2px); }
+
+.btn-secondary {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.5rem;
+  transition: color 0.3s;
+}
+.btn-secondary::after { content: '↓'; }
+.btn-secondary:hover { color: var(--ink); }
+
+.hero-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  opacity: 0;
+  animation: fadeIn 1.2s 0.5s ease forwards;
+}
+
+.hero-image-frame {
+  position: relative;
+  width: 360px; height: 460px;
+}
+
+.hero-image-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--light);
+  transform: translate(16px, 16px);
+}
+
+.hero-image-main {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #D4C5A9 0%, #B8A88A 50%, #9E8E72 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-image-initials {
+  font-family: 'Playfair Display', serif;
+  font-size: 7rem;
+  font-weight: 900;
+  color: rgba(255,255,255,0.3);
+  user-select: none;
+}
+
+.hero-image-decoration {
+  position: absolute;
+  bottom: -20px; right: -20px;
+  width: 100px; height: 100px;
+  border: 2px solid var(--gold);
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 3rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeIn 1s 1.5s ease forwards;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--muted));
+  animation: scrollPulse 2s infinite;
+}
+.scroll-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+}
+
+/* ─── ABOUT ─── */
+#about {
+  padding: 8rem 4rem;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 6rem;
+  border-top: 1px solid var(--light);
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--rust);
+  padding-top: 0.3rem;
+}
+
+.about-content h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 2rem;
+}
+
+.about-content h2 em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.about-content p {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  max-width: 580px;
+}
+
+.about-stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--light);
+}
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+/* ─── WORK ─── */
+#work {
+  padding: 6rem 4rem 8rem;
+  border-top: 1px solid var(--light);
+}
+
+.work-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+}
+
+.work-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.work-header h2 em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.work-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1.5rem;
+}
+
+.project-card {
+  background: var(--light);
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s ease, background 0.3s;
+  cursor: none;
+}
+
+.project-card:hover { transform: translateY(-6px); background: var(--ink); }
+.project-card:hover .project-title { color: var(--cream); }
+.project-card:hover .project-desc { color: rgba(245,240,232,0.5); }
+.project-card:hover .project-tag { color: var(--rust); border-color: var(--rust); }
+.project-card:hover .project-arrow { color: var(--rust); }
+.project-card:hover .project-num { color: rgba(245,240,232,0.1); }
+
+.project-card.featured { grid-row: span 2; }
+
+.project-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  font-weight: 900;
+  color: rgba(26,24,20,0.06);
+  line-height: 1;
+  transition: color 0.3s;
+  user-select: none;
+}
+
+.project-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  transition: color 0.3s;
+}
+
+.project-card.featured .project-title { font-size: 2rem; }
+
+.project-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+
+.project-footer {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.project-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--light);
+  padding: 0.3rem 0.8rem;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.project-arrow {
+  font-size: 1.3rem;
+  color: var(--muted);
+  transition: color 0.3s, transform 0.3s;
+}
+.project-card:hover .project-arrow { transform: translate(4px, -4px); }
+
+/* ─── SKILLS ─── */
+#skills {
+  padding: 6rem 4rem;
+  border-top: 1px solid var(--light);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+#skills .section-label { color: var(--rust); }
+
+.skills-header {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 4rem;
+  margin-bottom: 4rem;
+}
+
+.skills-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cream);
+}
+
+.skills-intro {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(245,240,232,0.5);
+  padding-top: 0.5rem;
+}
+
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+
+.skill-item {
+  padding: 2rem;
+  border: 1px solid rgba(245,240,232,0.08);
+  border-collapse: collapse;
+  transition: background 0.3s;
+}
+.skill-item:hover { background: rgba(245,240,232,0.04); }
+
+.skill-icon {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.skill-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--cream);
+}
+
+.skill-desc {
+  font-size: 0.82rem;
+  color: rgba(245,240,232,0.4);
+  line-height: 1.5;
+}
+
+/* ─── CONTACT ─── */
+#contact {
+  padding: 8rem 4rem;
+  border-top: 1px solid var(--light);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+}
+
+.contact-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 4vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+.contact-left h2 em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.contact-left p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 400px;
+}
+
+.contact-email {
+  display: block;
+  margin-top: 2.5rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-style: italic;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid var(--rust);
+  padding-bottom: 0.3rem;
+  width: fit-content;
+  transition: color 0.3s;
+}
+.contact-email:hover { color: var(--rust); }
+
+.contact-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.contact-info-item {
+  padding: 1.5rem 2rem;
+  background: var(--light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contact-info-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contact-info-value {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--light);
+  padding: 2rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+footer p {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.footer-links {
+  display: flex; gap: 2rem; list-style: none;
+}
+.footer-links a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--rust); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+```
+
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+
+  <nav>
+    <div class="nav-logo">AM — Portfolio</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-label">Designer & Developer</p>
+      <h1 class="hero-name">Alex<br><em>Mercer</em></h1>
+      <p class="hero-tagline">I craft digital experiences that live at the intersection of beauty and function.</p>
+      <div class="hero-cta">
+        <a href="#work" class="btn-primary">View My Work</a>
+        <a href="#contact" class="btn-secondary">Get in touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-image-frame">
+        <div class="hero-image-bg"></div>
+        <div class="hero-image-main">
+          <span class="hero-image-initials">AM</span>
+        </div>
+        <div class="hero-image-decoration"></div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span class="scroll-text">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+
+  <section id="about">
+    <div class="section-label reveal">01 — About</div>
+    <div class="about-content reveal">
+      <h2>Turning ideas into<br><em>living things</em></h2>
+      <p>I'm a full-stack designer and developer with a deep obsession for craft. I believe the best digital products feel inevitable — like they couldn't have been made any other way.</p>
+      <p>With 6 years of experience, I've worked with startups, agencies, and global brands to ship products that people actually love to use.</p>
+      <div class="about-stats">
+        <div>
+          <div class="stat-num">6+</div>
+          <div class="stat-label">Years experience</div>
+        </div>
+        <div>
+          <div class="stat-num">40</div>
+          <div class="stat-label">Projects shipped</div>
+        </div>
+        <div>
+          <div class="stat-num">12</div>
+          <div class="stat-label">Happy clients</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+
+  <section id="work">
+    <div class="work-header reveal">
+      <h2>Selected<br><em>Work</em></h2>
+      <span class="work-count">— 04 projects</span>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card featured reveal">
+        <div class="project-num">01</div>
+        <div class="project-title">Arborist — Brand & Digital Platform</div>
+        <p class="project-desc">A complete rebrand and web platform for a sustainable forestry consultancy. From identity design through to a custom content management system with real-time mapping integrations.</p>
+        <div class="project-footer">
+          <span class="project-tag">Brand / Web / CMS</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-num">02</div>
+        <div class="project-title">Folia App</div>
+        <p class="project-desc">A plant-care companion app built with React Native and a custom AI identification model.</p>
+        <div class="project-footer">
+          <span class="project-tag">iOS / Android</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-num">03</div>
+        <div class="project-title">Orrin Dashboard</div>
+        <p class="project-desc">Real-time analytics dashboard for a fintech startup, processing 2M+ events per day.</p>
+        <div class="project-footer">
+          <span class="project-tag">Data / UI</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+      <div class="project-card reveal" style="grid-column: 2 / -1;">
+        <div class="project-num">04</div>
+        <div class="project-title">Kelp Editorial — Magazine Website</div>
+        <p class="project-desc">A bespoke editorial platform for an independent culture magazine. Custom CMS, beautiful typography, and blazing-fast performance with Next.js.</p>
+        <div class="project-footer">
+          <span class="project-tag">Editorial / Next.js</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+
+  <section id="skills">
+    <div class="skills-header">
+      <div>
+        <div class="section-label reveal">03 — Craft</div>
+        <h2 class="reveal" style="margin-top:1rem;">What I<br>bring to<br>the table</h2>
+      </div>
+      <p class="skills-intro reveal">I work across the full spectrum — from the first sketch to the deployed product. No handoff anxiety, no lost-in-translation moments.</p>
+    </div>
+    <div class="skills-list">
+      <div class="skill-item reveal">
+        <div class="skill-icon">◈</div>
+        <div class="skill-name">Design Systems</div>
+        <div class="skill-desc">Figma, tokens, component libraries that scale without breaking.</div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-icon">⌘</div>
+        <div class="skill-name">Frontend Dev</div>
+        <div class="skill-desc">React, Next.js, TypeScript, CSS architecture, and animation.</div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-icon">◎</div>
+        <div class="skill-name">Brand Identity</div>
+        <div class="skill-desc">Logos, visual systems, and brand strategy that tell a real story.</div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-icon">⬡</div>
+        <div class="skill-name">Backend / APIs</div>
+        <div class="skill-desc">Node.js, PostgreSQL, REST & GraphQL. Full-stack from scratch.</div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-icon">△</div>
+        <div class="skill-name">UX Research</div>
+        <div class="skill-desc">User interviews, usability testing, synthesis, and decision-making.</div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-icon">◉</div>
+        <div class="skill-name">Motion Design</div>
+        <div class="skill-desc">After Effects, GSAP, Framer Motion — interfaces that breathe.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+
+  <section id="contact">
+    <div class="contact-left reveal">
+      <div class="section-label">04 — Contact</div>
+      <h2 style="margin-top:1rem;">Let's make<br>something<br><em>great</em></h2>
+      <p>Have a project in mind? I take on a limited number of projects each quarter to give each one my full attention.</p>
+      <a href="mailto:hello@alexmercer.co" class="contact-email">hello@alexmercer.co</a>
+    </div>
+    <div class="contact-right reveal">
+      <div class="contact-info-item">
+        <span class="contact-info-label">Based in</span>
+        <span class="contact-info-value">London, UK</span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">Availability</span>
+        <span class="contact-info-value">Open to projects — Q2 2026</span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">Response time</span>
+        <span class="contact-info-value">Within 24 hours</span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">LinkedIn</span>
+        <span class="contact-info-value">linkedin.com/in/alexmercer</span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">GitHub</span>
+        <span class="contact-info-value">github.com/alexmercer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <p>© 2026 Alex Mercer — All rights reserved</p>
+    <ul class="footer-links">
+      <li><a href="#">Twitter</a></li>
+      <li><a href="#">Dribbble</a></li>
+      <li><a href="#">Read.cv</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+    });
+
+    // Smooth ring follow
+    (function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    // Cursor scale on hover
+    document.querySelectorAll('a, button, .project-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '60px'; ring.style.height = '60px';
+        ring.style.opacity = '0.3';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px'; cursor.style.height = '10px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+        ring.style.opacity = '0.6';
+      });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
